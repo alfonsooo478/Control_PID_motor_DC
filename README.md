@@ -19,7 +19,7 @@ con otra que incluye ruido de medición, picos del sensor y pulsos de carga.
 | `simulacion.py` | Configura y ejecuta un escenario. |
 | `comparacion.py` | Ejecuta ambos escenarios y prepara la tabla de indicadores. |
 | `metricas.py` | Calcula los indicadores de velocidad y voltaje. |
-| `grafico.py` | Genera gráficos en PDF vectorial. |
+| `grafico.py` | Genera los gráficos y la tabla de indicadores en PDF vectorial. |
 | `exportar_resultados.py` | Guarda la configuración, los indicadores y las series en JSON. |
 | `main.py` | Coordina la comparación y la generación de archivos. |
 
@@ -29,7 +29,6 @@ Se necesita Python 3.10 o posterior. Desde la carpeta del repositorio:
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
 python main.py
 ```
 
@@ -40,6 +39,7 @@ indicadores. La ejecución genera estos archivos:
 - `respuesta_escalon_pid_ieee.pdf` contiene la respuesta del escenario perturbado.
 - `resultados/comparacion_escenarios_pid.pdf` muestra ambas respuestas con la misma escala.
 - `resultados/respuesta_detallada_pid.pdf` muestra velocidad, error de seguimiento y voltaje.
+- `resultados/tabla_comparacion_pid.pdf` presenta los indicadores de ambos escenarios en un PDF.
 - `resultados/resultados_comparacion_pid.json` guarda configuración, métricas y series.
 - `resultados/tabla_comparacion_pid.tex` contiene la tabla para el informe.
 
