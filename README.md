@@ -1,8 +1,9 @@
-# Control PID de velocidad para un motor DC — Hito 2
+# Control PID de velocidad para un motor DC — Entrega final
 
 Proyecto de EL4203 Programación Avanzada, opción B. El programa mide la
 velocidad de un motor DC, calcula un voltaje con un controlador PID y actualiza
-la velocidad en pasos de tiempo. Conserva el modelo sencillo del Hito 1.
+la velocidad en pasos de tiempo. La entrega final compara una simulación ideal
+con otra que incluye ruido de medición, picos del sensor y pulsos de carga.
 
 ## Archivos
 
@@ -15,27 +16,32 @@ la velocidad en pasos de tiempo. Conserva el modelo sencillo del Hito 1.
 | `sistema_lazo_cerrado.py` | Conecta sensor, controlador y motor. |
 | `buffer_errores.py` | Guarda los últimos errores en una cola FIFO. |
 | `procesamiento_recursivo.py` | Suma recursivamente los errores recientes. |
-| `main.py` | Crea los objetos y ejecuta la simulación. |
+| `simulacion.py` | Configura y ejecuta un escenario. |
+| `comparacion.py` | Ejecuta ambos escenarios y prepara la tabla de indicadores. |
+| `metricas.py` | Calcula los indicadores de velocidad y voltaje. |
+| `grafico.py` | Genera gráficos en PDF vectorial. |
+| `exportar_resultados.py` | Guarda la configuración, los indicadores y las series en JSON. |
+| `main.py` | Coordina la comparación y la generación de archivos. |
 
 ## Ejecución
 
-Se necesita Python 3.10 o posterior. No hay paquetes externos que instalar.
-Desde esta carpeta:
+Se necesita Python 3.10 o posterior. Desde la carpeta del repositorio:
 
 ```powershell
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
 python main.py
 ```
 
-La simulación conserva los parámetros del `main.py` local del Hito 1: motor de
-3000 RPM y 24 V, referencia de 1500 RPM, `kp=0.02`, `ki=0.03`, `kd=0.0001`,
-1000 pasos de 0.01 s y un historial de 10 errores. La salida verificada es:
+Los dos escenarios usan una referencia de 1500 RPM, los mismos parámetros PID,
+1000 pasos de 0,01 s y una semilla fija. La consola presenta una tabla de ocho
+indicadores. La ejecución genera estos archivos:
 
-```text
-Simulación terminada
-Referencia: 1500.00 RPM
-Velocidad: 1500.00 RPM
-Voltaje: 12.00 V
-```
+- `respuesta_escalon_pid_ieee.pdf` contiene la respuesta del escenario perturbado.
+- `resultados/comparacion_escenarios_pid.pdf` muestra ambas respuestas con la misma escala.
+- `resultados/respuesta_detallada_pid.pdf` muestra velocidad, error de seguimiento y voltaje.
+- `resultados/resultados_comparacion_pid.json` guarda configuración, métricas y series.
+- `resultados/tabla_comparacion_pid.tex` contiene la tabla para el informe.
 
 ## Cambios del Hito 2
 
@@ -47,8 +53,7 @@ recientes mediante `suma_recursiva()` y lo integra en cada paso. El caso base de
 la recursión es un historial vacío, cuya suma es cero.
 
 La herencia desde `ComponenteControl`, la composición del sistema, el límite
-de voltaje y la velocidad privada del motor se conservan. `control_pid.py`
-permanece en la rama `main` como versión original del Hito 1.
+de voltaje y la velocidad privada del motor se conservan.
 
 ## Complejidad Big-O
 
@@ -68,7 +73,9 @@ que usa O(n) tiempo y O(n) memoria de pila. Cada paso del control copia y suma
 el historial en O(n), y la simulación completa cuesta O(PN) en el peor caso.
 Aquí `N=10`, por lo que la recursión tiene una profundidad pequeña.
 
-## Siguiente etapa
+## Comparación ante perturbaciones
 
-El Hito 3 queda pendiente: ruido de medición con NumPy, respuesta al escalón
-y gráfico solicitado por la pauta.
+NumPy prepara los vectores de ruido, picos y carga antes del lazo de control.
+Las franjas de carga permiten seguir en el gráfico detallado cómo cambia
+la velocidad, qué error recibe el PID y cuánto voltaje aplica para recuperar
+la referencia.
