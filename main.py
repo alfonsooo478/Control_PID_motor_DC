@@ -1,27 +1,45 @@
-"""Ejemplo de simulación del control PID de un motor DC."""
+"""Coordina la comparación de los casos ideal y perturbado."""
 
-from controlador_pid import ControladorPID
-from planta_motor import PlantaMotor
-from sensor import Sensor
-from sistema_lazo_cerrado import SistemaLazoCerrado
+from pathlib import Path
+
+from comparacion import (
+    IDEAL,
+    PERTURBADO,
+    comparar_escenarios,
+    filas_indicadores,
+    guardar_filas_latex,
+    mostrar_indicadores,
+)
+from exportar_resultados import exportar_json
+from grafico import guardar_comparacion, guardar_detalle, guardar_respuesta
+from simulacion import simular as simular
 
 
-def main() -> None:
-    """Crea el sistema y muestra el estado al terminar la simulación."""
-    motor = PlantaMotor("MOTOR-01", 3000.0, 24.0, 0.5)
-    sensor = Sensor("SENSOR-01")
-    controlador = ControladorPID("PID-01", 0.02, 0.03, 0.0001, 24.0)
+def main(directorio: Path = Path(".")) -> None:
+    """Ejecuta la comparación y guarda sus tablas, gráficos y series."""
+    configuracion, escenarios = comparar_escenarios()
+    ideal = escenarios[IDEAL]["series_temporales"]
+    perturbado = escenarios[PERTURBADO]["series_temporales"]
+    filas = filas_indicadores(escenarios)
 
-    sistema = SistemaLazoCerrado(controlador, motor, sensor)
-    sistema.set_velocidad_deseada(1500.0)
+    carpeta = directorio / "resultados"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    comparacion_pdf = carpeta / "comparacion_escenarios_pid.pdf"
+    detalle_pdf = carpeta / "respuesta_detallada_pid.pdf"
+    ruta_json = carpeta / "resultados_comparacion_pid.json"
 
-    for _ in range(1000):
-        estado = sistema.ejecutar_paso(0.01)
+    respuesta_original = directorio / "respuesta_escalon_pid_ieee.pdf"
+    guardar_respuesta(perturbado, respuesta_original)
+    guardar_comparacion(ideal, perturbado, comparacion_pdf)
+    limite = configuracion["limite_voltaje_v"]
+    guardar_detalle(perturbado, limite, detalle_pdf)
+    exportar_json(configuracion, escenarios, ruta_json)
+    guardar_filas_latex(filas, carpeta / "tabla_comparacion_pid.tex")
 
-    print("Simulación terminada")
-    print(f"Referencia: {estado['velocidad_deseada']:.2f} RPM")
-    print(f"Velocidad: {estado['velocidad_motor']:.2f} RPM")
-    print(f"Voltaje: {estado['voltaje']:.2f} V")
+    mostrar_indicadores(filas)
+    print(f"\nGráfico comparativo: {comparacion_pdf}")
+    print(f"Respuesta detallada: {detalle_pdf}")
+    print(f"Series y métricas en JSON: {ruta_json}")
 
 
 if __name__ == "__main__":
