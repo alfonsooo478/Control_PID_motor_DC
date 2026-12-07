@@ -151,17 +151,21 @@ def guardar_tabla_pdf(
     fig = plt.figure(figsize=(29.7 / 2.54, 21 / 2.54))
     eje = fig.add_axes((0, 0, 1, 1))
     eje.axis("off")
-    azul = "#183C54"
-    gris = "#455A68"
+    tinta = "#253748"
+    encabezados = ("#334554", "#28566A", "#2D6255")
+    franjas = (
+        ("#FFFFFF", "#F1F7FA", "#F1F8F4"),
+        ("#F5F6F7", "#E7F0F5", "#E7F2EC"),
+    )
     referencia = f"{configuracion['referencia_rpm']:g}"
     duracion = f"{configuracion['duracion_s']:g}"
-    fig.text(0.06, 0.88, "Resultados de la simulación PID",
-             fontsize=26, color=azul, weight="bold")
+    fig.text(0.075, 0.86, "Comparación de escenarios del PID",
+             fontsize=24, color=tinta, weight="semibold")
     fig.text(
-        0.06, 0.825,
-        f"Referencia: {referencia} RPM  ·  Duración simulada: {duracion} s"
+        0.075, 0.802,
+        f"Referencia de {referencia} RPM  ·  {duracion} s de simulación"
         f"  ·  Pasos por escenario: {configuracion['numero_pasos']}",
-        fontsize=13, color=gris,
+        fontsize=12, color="#4B5C6A",
     )
     datos = [
         (etiqueta, ideal.replace(".", ","), perturbado.replace(".", ","))
@@ -169,31 +173,26 @@ def guardar_tabla_pdf(
     ]
     tabla = eje.table(
         cellText=datos, colLabels=("Indicador", *escenarios),
-        colWidths=(0.56, 0.22, 0.22), bbox=(0.06, 0.19, 0.88, 0.56),
-        cellLoc="right", colLoc="right",
+        colWidths=(0.54, 0.23, 0.23), bbox=(0.075, 0.13, 0.85, 0.61),
+        cellLoc="right", colLoc="center",
     )
     tabla.auto_set_font_size(False)
     tabla.set_fontsize(13)
     for (fila, columna), celda in tabla.get_celld().items():
-        celda.PAD = 0.035
+        celda.PAD = 0.045 if columna == 0 else 0.13
         celda.set_edgecolor("#FFFFFF")
-        celda.set_linewidth(0.7)
+        celda.set_linewidth(0.9)
         texto = celda.get_text()
         if columna == 0:
             texto.set_ha("left")
         if fila == 0:
-            celda.set_facecolor(azul)
+            celda.set_facecolor(encabezados[columna])
+            texto.set_fontsize(12)
             texto.set_color("white")
             texto.set_weight("bold")
         else:
-            celda.set_facecolor("#F4F7F9" if fila % 2 else "#E9F0F4")
-            texto.set_color("#1D2E39")
-    fig.text(
-        0.06, 0.13,
-        "Valores redondeados a dos decimales. El JSON conserva la "
-        "precisión completa.",
-        fontsize=10, color=gris,
-    )
+            celda.set_facecolor(franjas[(fila - 1) % 2][columna])
+            texto.set_color(tinta)
     with plt.rc_context({"pdf.fonttype": 42}):
         fig.savefig(ruta, format="pdf")
     plt.close(fig)
