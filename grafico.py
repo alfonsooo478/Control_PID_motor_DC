@@ -138,3 +138,62 @@ def guardar_detalle(
              ha="center", fontsize=9)
     fig.savefig(ruta, format="pdf")
     plt.close(fig)
+
+
+def guardar_tabla_pdf(
+    filas: list[tuple[str, str, str]],
+    escenarios: tuple[str, str],
+    configuracion: dict,
+    ruta: Path,
+) -> None:
+    """Exporta en una página los mismos indicadores que muestra la consola."""
+    plt.switch_backend("Agg")
+    fig = plt.figure(figsize=(29.7 / 2.54, 21 / 2.54))
+    eje = fig.add_axes((0, 0, 1, 1))
+    eje.axis("off")
+    azul = "#183C54"
+    gris = "#455A68"
+    referencia = f"{configuracion['referencia_rpm']:g}"
+    duracion = f"{configuracion['duracion_s']:g}"
+    fig.text(0.06, 0.88, "Resultados de la simulación PID",
+             fontsize=26, color=azul, weight="bold")
+    fig.text(
+        0.06, 0.825,
+        f"Referencia: {referencia} RPM  ·  Duración simulada: {duracion} s"
+        f"  ·  Pasos por escenario: {configuracion['numero_pasos']}",
+        fontsize=13, color=gris,
+    )
+    datos = [
+        (etiqueta, ideal.replace(".", ","), perturbado.replace(".", ","))
+        for etiqueta, ideal, perturbado in filas
+    ]
+    tabla = eje.table(
+        cellText=datos, colLabels=("Indicador", *escenarios),
+        colWidths=(0.56, 0.22, 0.22), bbox=(0.06, 0.19, 0.88, 0.56),
+        cellLoc="right", colLoc="right",
+    )
+    tabla.auto_set_font_size(False)
+    tabla.set_fontsize(13)
+    for (fila, columna), celda in tabla.get_celld().items():
+        celda.PAD = 0.035
+        celda.set_edgecolor("#FFFFFF")
+        celda.set_linewidth(0.7)
+        texto = celda.get_text()
+        if columna == 0:
+            texto.set_ha("left")
+        if fila == 0:
+            celda.set_facecolor(azul)
+            texto.set_color("white")
+            texto.set_weight("bold")
+        else:
+            celda.set_facecolor("#F4F7F9" if fila % 2 else "#E9F0F4")
+            texto.set_color("#1D2E39")
+    fig.text(
+        0.06, 0.13,
+        "Valores redondeados a dos decimales. El JSON conserva la "
+        "precisión completa.",
+        fontsize=10, color=gris,
+    )
+    with plt.rc_context({"pdf.fonttype": 42}):
+        fig.savefig(ruta, format="pdf")
+    plt.close(fig)
