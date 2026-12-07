@@ -23,15 +23,22 @@ class PlantaMotor(ComponenteControl):
         """Permite leer la velocidad privada en RPM."""
         return self.__velocidad_actual
 
-    def aplicar_voltaje(self, voltaje: float, paso_tiempo: float) -> float:
-        """Acerca la velocidad actual a la objetivo durante el paso dado."""
+    def aplicar_voltaje(
+        self,
+        voltaje: float,
+        paso_tiempo: float,
+        carga_equivalente: float = 0.0,
+    ) -> float:
+        """Actualiza velocidad con voltaje y carga equivalente en V."""
         if voltaje > self.voltaje_maximo:
             voltaje = self.voltaje_maximo
         elif voltaje < -self.voltaje_maximo:
             voltaje = -self.voltaje_maximo
 
+        # La carga reduce el voltaje efectivo, sin saltar la velocidad interna.
+        voltaje_efectivo = voltaje - carga_equivalente
         velocidad_objetivo = (
-            voltaje / self.voltaje_maximo * self.velocidad_maxima
+            voltaje_efectivo / self.voltaje_maximo * self.velocidad_maxima
         )
         factor_inercia = paso_tiempo / self.constante_tiempo
 
