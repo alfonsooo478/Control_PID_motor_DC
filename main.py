@@ -35,8 +35,8 @@ def main(directorio: Path = Path(".")) -> None:
     tabla_pdf = carpeta / "tabla_comparacion_pid.pdf"
     ruta_json = carpeta / "resultados_comparacion_pid.json"
 
-    respuesta_original = directorio / "respuesta_escalon_pid_ieee.pdf"
-    guardar_respuesta(perturbado, respuesta_original)
+    respuesta_pdf = carpeta / "respuesta_escalon_pid_ieee.pdf"
+    guardar_respuesta(perturbado, respuesta_pdf)
     guardar_comparacion(ideal, perturbado, comparacion_pdf)
     limite = configuracion["limite_voltaje_v"]
     guardar_detalle(perturbado, limite, detalle_pdf)
@@ -48,6 +48,7 @@ def main(directorio: Path = Path(".")) -> None:
     mostrar_indicadores(filas)
     print(f"\nGráfico comparativo: {comparacion_pdf}")
     print(f"Respuesta detallada: {detalle_pdf}")
+    print(f"Respuesta al escalón: {respuesta_pdf}")
     print(f"Tabla de indicadores: {tabla_pdf}")
     print(f"Series y métricas en JSON: {ruta_json}")
 

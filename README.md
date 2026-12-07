@@ -36,7 +36,7 @@ Los dos escenarios usan una referencia de 1500 RPM, los mismos parámetros PID,
 1000 pasos de 0,01 s y una semilla fija. La consola presenta una tabla de ocho
 indicadores. La ejecución genera estos archivos:
 
-- `respuesta_escalon_pid_ieee.pdf` contiene la respuesta del escenario perturbado.
+- `resultados/respuesta_escalon_pid_ieee.pdf` contiene la respuesta del escenario perturbado.
 - `resultados/comparacion_escenarios_pid.pdf` muestra ambas respuestas con la misma escala.
 - `resultados/respuesta_detallada_pid.pdf` muestra velocidad, error de seguimiento y voltaje.
 - `resultados/tabla_comparacion_pid.pdf` presenta los indicadores de ambos escenarios en un PDF.
