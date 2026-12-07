@@ -23,10 +23,15 @@ class SistemaLazoCerrado:
         """Establece la referencia de velocidad en RPM."""
         self.velocidad_deseada = velocidad
 
-    def ejecutar_paso(self, paso_tiempo: float) -> dict:
-        """Mide, calcula el voltaje y actualiza la velocidad del motor."""
+    def ejecutar_paso(
+        self,
+        paso_tiempo: float,
+        ruido: float = 0.0,
+        carga_equivalente: float = 0.0,
+    ) -> dict:
+        """Mide, calcula el voltaje y actualiza el motor con carga."""
         velocidad_medida = self.sensor.medir(
-            self.motor.get_velocidad_actual()
+            self.motor.get_velocidad_actual(), ruido
         )
         voltaje = self.controlador.calcular_accion(
             self.velocidad_deseada,
@@ -34,12 +39,15 @@ class SistemaLazoCerrado:
             paso_tiempo,
         )
         nueva_velocidad = self.motor.aplicar_voltaje(
-            voltaje, paso_tiempo
+            voltaje, paso_tiempo, carga_equivalente
         )
 
         return {
             "velocidad_deseada": self.velocidad_deseada,
             "velocidad_medida": velocidad_medida,
+            "error": self.velocidad_deseada - velocidad_medida,
+            "ruido": ruido,
+            "carga_equivalente": carga_equivalente,
             "voltaje": voltaje,
             "velocidad_motor": nueva_velocidad,
         }
